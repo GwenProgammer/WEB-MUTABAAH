@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catatan Mutaba'ah Harian - Dengan Histori</title>
+    <style>
+        * {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: #e9f5e9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c6e2c;
+            font-size: 1.8rem;
+            margin-top: 0;
+        }
+        .form-section {
+            background: #fef9e6;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-left: 8px solid #2c6e2c;
+        }
+        .form-section h3 {
+            margin: 0 0 10px 0;
+            color: #2c6e2c;
+        }
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 6px 12px;
+            border-radius: 40px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        label {
+            font-weight: normal;
+        }
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        .murajaah {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .murajaah-item {
+            flex: 1;
+            background: white;
+            padding: 8px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .murajaah-item input {
+            width: 70px;
+            padding: 6px;
+            text-align: center;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            margin-top: 5px;
+        }
+        button {
+            background: #2c6e2c;
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            font-size: 1rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #1f4f1f;
+        }
+        button.reset-btn {
+            background: #6c757d;
+            margin-top: 10px;
+        }
+        button.reset-btn:hover {
+            background: #545b62;
+        }
+        .date {
+            text-align: center;
+            font-size: 0.9rem;
+            color: gray;
+            margin-bottom: 15px;
+        }
+        .footer {
+            font-size: 0.75rem;
+            text-align: center;
+            color: gray;
+            margin-top: 20px;
+        }
+        
+        /* Style untuk tabel histori */
+        .histori-section {
+            margin-top: 30px;
+            overflow-x: auto;
+        }
+        .histori-section h3 {
+            color: #2c6e2c;
+            margin-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        th {
+            background: #2c6e2c;
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        tr:hover {
+            background: #f0f8f0;
+        }
+        .sholat-badge {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            line-height: 24px;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 2px;
+        }
+        .sholat-done {
+            background: #28a745;
+            color: white;
+        }
+        .sholat-miss {
+            background: #dc3545;
+            color: white;
+        }
+        .persen-good {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .persen-bad {
+            color: #dc3545;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+        .edit-btn {
+            background: #ffc107;
+            color: #000;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .delete-row-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .filter-box {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .filter-box input, .filter-box select {
+            padding: 6px 10px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+        }
+        .filter-box button {
+            width: auto;
+            padding: 6px 15px;
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📖 Catatan Mutaba'ah Harian</h1>
+    <div class="date" id="tanggal"></div>
+
+    <div class="form-section">
+        <h3>🕌 Input Ibadah Hari Ini</h3>
+        
+        <div style="margin-bottom: 15px;">
+            <strong>Sholat 5 Waktu:</strong>
+            <div class="checkbox-group" id="sholatGroup">
+                <div class="checkbox-item"><label>Subuh</label><input type="checkbox" class="sholat"></div>
+                <div class="checkbox-item"><label>Dzuhur</label><input type="checkbox" class="sholat"></div>
+                <div class="checkbox-item"><label>Ashar</label><input type="checkbox" class="sholat"></div>
+                <div class="checkbox-item"><label>Maghrib</label><input type="checkbox" class="sholat"></div>
+                <div class="checkbox-item"><label>Isya</label><input type="checkbox" class="sholat"></div>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <strong>☀️ Sholat Dhuha:</strong>
+            <div class="checkbox-item"><label>Ya / Tidak</label><input type="checkbox" id="dhuhaCheck"></div>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <strong>📿 Al-Ma'tsurat:</strong>
+            <div class="checkbox-group">
+                <div class="checkbox-item"><label>Pagi</label><input type="checkbox" id="matsuratPagi"></div>
+                <div class="checkbox-item"><label>Petang</label><input type="checkbox" id="matsuratPetang"></div>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <strong>📖 Murajaah Hafalan:</strong>
+            <div class="murajaah">
+                <div class="murajaah-item">
+                    <label>Target (halaman/juz)</label>
+                    <input type="number" id="targetMurajaah" value="2" min="0" step="0.5">
+                </div>
+                <div class="murajaah-item">
+                    <label>Realisasi</label>
+                    <input type="number" id="realMurajaah" value="0" min="0" step="0.5">
+                </div>
+            </div>
+            <div style="font-size:0.9rem; margin-top:8px;">✅ Capaian: <span id="persenMurajaah">0</span>%</div>
+        </div>
+
+        <button id="simpanBtn">💾 Simpan Catatan Hari Ini</button>
+    </div>
+
+    <div class="histori-section">
+        <h3>📋 Histori Catatan Mutaba'ah</h3>
+        <div class="filter-box">
+            <span>🔍 Filter:</span>
+            <input type="text" id="filterTanggal" placeholder="Cari tanggal (contoh: 2026-05-19)">
+            <select id="filterBulan">
+                <option value="">Semua Bulan</option>
+                <option value="01">Januari</option>
+                <option value="02">Februari</option>
+                <option value="03">Maret</option>
+                <option value="04">April</option>
+                <option value="05">Mei</option>
+                <option value="06">Juni</option>
+                <option value="07">Juli</option>
+                <option value="08">Agustus</option>
+                <option value="09">September</option>
+                <option value="10">Oktober</option>
+                <option value="11">November</option>
+                <option value="12">Desember</option>
+            </select>
+            <button id="resetFilterBtn">Reset Filter</button>
+        </div>
+        <div style="overflow-x: auto;">
+            <table id="historyTable">
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Subuh</th>
+                        <th>Dzuhur</th>
+                        <th>Ashar</th>
+                        <th>Maghrib</th>
+                        <th>Isya</th>
+                        <th>Total Sholat</th>
+                        <th>Dhuha</th>
+                        <th>Al-Ma'tsurat</th>
+                        <th>Murajaah</th>
+                        <th>Capaian</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody">
+                    <tr>
+                        <td colspan="12" style="text-align: center;">Belum ada data. Silakan simpan catatan terlebih dahulu.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <button id="resetAllBtn" class="reset-btn">🗑️ Hapus Semua Histori</button>
+    </div>
+
+    <div class="footer">
+        🌙 Jangan lupa istiqamah - Semoga Allah mudahkan
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'mutabaah_all_data';
+    let allData = [];
+
+    // Load data dari localStorage
+    function loadAllData() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+            allData = JSON.parse(stored);
+            allData.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+        } else {
+            allData = [];
+        }
+        renderTable();
+    }
+
+    // Simpan data ke localStorage
+    function saveAllData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(allData));
+        renderTable();
+    }
+
+    // Format tanggal untuk display
+    function formatTanggal(dateStr) {
+        const date = new Date(dateStr);
+        return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    // Hitung persentase murajaah
+    function hitungPersen(target, real) {
+        if (target <= 0 && real <= 0) return 100;
+        if (target <= 0 && real > 0) return 100;
+        let persen = (real / target) * 100;
+        if (persen > 100) persen = 100;
+        return Math.round(persen);
+    }
+
+    // Render tabel histori
+    function renderTable() {
+        const filterTanggal = document.getElementById('filterTanggal').value.toLowerCase();
+        const filterBulan = document.getElementById('filterBulan').value;
+        
+        let filteredData = [...allData];
+        
+        if (filterTanggal) {
+            filteredData = filteredData.filter(item => item.tanggal.includes(filterTanggal));
+        }
+        
+        if (filterBulan) {
+            filteredData = filteredData.filter(item => {
+                const bulan = item.tanggal.split('-')[1];
+                return bulan === filterBulan;
+            });
+        }
+        
+        const tbody = document.getElementById('historyBody');
+        
+        if (filteredData.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="12" style="text-align: center;">Tidak ada data yang sesuai.</td></tr>';
+            return;
+        }
+        
+        let html = '';
+        for (let i = 0; i < filteredData.length; i++) {
+            const item = filteredData[i];
+            const sholatList = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'];
+            let totalSholat = 0;
+            
+            for (let j = 0; j < sholatList.length; j++) {
+                if (item.sholat[j]) totalSholat++;
+            }
+            
+            const dhuhaHtml = item.dhuha ? '✅ Ya' : '❌ Tidak';
+            const matsHtml = `${item.matsuratPagi ? '☀️' : '⬜'} Pagi / ${item.matsuratPetang ? '🌙' : '⬜'} Petang`;
+            const persen = hitungPersen(item.targetMurajaah, item.realMurajaah);
+            const persenClass = persen >= 80 ? 'persen-good' : (persen >= 50 ? '' : 'persen-bad');
+            
+            html += `
+                <tr data-id="${item.id}">
+                    <td>${formatTanggal(item.tanggal)}<br><small style="color:gray;">${item.tanggal}</small></td>
+                    ${sholatList.map((_, idx) => `<td>${item.sholat[idx] ? '✅' : '❌'}</td>`).join('')}
+                    <td><strong>${totalSholat}/5</strong></td>
+                    <td>${dhuhaHtml}</td>
+                    <td style="font-size:0.75rem;">${matsHtml}</td>
+                    <td>${item.realMurajaah} / ${item.targetMurajaah}</td>
+                    <td class="${persenClass}">${persen}%</td>
+                    <td class="action-buttons">
+                        <button class="edit-btn" onclick="editData('${item.id}')">✏️ Edit</button>
+                        <button class="delete-row-btn" onclick="deleteSingleData('${item.id}')">🗑️</button>
+                    </td>
+                </tr>
+            `;
+        }
+        tbody.innerHTML = html;
+    }
+
+    // Generate ID unik
+    function generateId() {
+        return Date.now().toString() + Math.random().toString(36).substr(2, 6);
+    }
+
+    // Simpan catatan
+    function simpanCatatan() {
+        const sholatChecks = document.querySelectorAll('.sholat');
+        const sholatData = Array.from(sholatChecks).map(cb => cb.checked);
+        
+        const dhuha = document.getElementById('dhuhaCheck').checked;
+        const matsPagi = document.getElementById('matsuratPagi').checked;
+        const matsPetang = document.getElementById('matsuratPetang').checked;
+        const targetMurajaah = parseFloat(document.getElementById('targetMurajaah').value) || 0;
+        const realMurajaah = parseFloat(document.getElementById('realMurajaah').value) || 0;
+        
+        const todayKey = new Date().toISOString().split('T')[0];
+        
+        const existingIndex = allData.findIndex(item => item.tanggal === todayKey);
+        
+        if (existingIndex !== -1) {
+            // Update data yang sudah ada
+            allData[existingIndex] = {
+                ...allData[existingIndex],
+                sholat: sholatData,
+                dhuha: dhuha,
+                matsuratPagi: matsPagi,
+                matsuratPetang: matsPetang,
+                targetMurajaah: targetMurajaah,
+                realMurajaah: realMurajaah,
+                lastUpdated: new Date().toISOString()
+            };
+        } else {
+            // Tambah data baru
+            const newData = {
+                id: generateId(),
+                tanggal: todayKey,
+                sholat: sholatData,
+                dhuha: dhuha,
+                matsuratPagi: matsPagi,
+                matsuratPetang: matsPetang,
+                targetMurajaah: targetMurajaah,
+                realMurajaah: realMurajaah,
+                createdAt: new Date().toISOString()
+            };
+            allData.push(newData);
+        }
+        
+        allData.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+        saveAllData();
+        
+        const jumlahSholat = sholatData.filter(v => v === true).length;
+        const persen = hitungPersen(targetMurajaah, realMurajaah);
+        alert(`✅ Catatan untuk ${formatTanggal(todayKey)} berhasil disimpan!\n\nSholat: ${jumlahSholat}/5\nDhuha: ${dhuha ? 'Ya' : 'Tidak'}\nMurajaah: ${persen}%`);
+    }
+
+    // Edit data
+    window.editData = function(id) {
+        const data = allData.find(item => item.id === id);
+        if (!data) {
+            alert('Data tidak ditemukan!');
+            return;
+        }
+        
+        if (confirm(`Edit data tanggal ${formatTanggal(data.tanggal)}?\n\nData akan dihapus dan Anda bisa menyimpan ulang dengan tanggal hari ini.`)) {
+            // Hapus data lama
+            allData = allData.filter(item => item.id !== id);
+            saveAllData();
+            
+            // Reset form
+            document.querySelectorAll('.sholat').forEach(cb => cb.checked = false);
+            document.getElementById('dhuhaCheck').checked = false;
+            document.getElementById('matsuratPagi').checked = false;
+            document.getElementById('matsuratPetang').checked = false;
+            document.getElementById('targetMurajaah').value = 2;
+            document.getElementById('realMurajaah').value = 0;
+            updatePersenMurajaah();
+            
+            alert(`Data lama telah dihapus. Silakan isi form dengan data baru untuk tanggal ${new Date().toISOString().split('T')[0]} dan klik Simpan.`);
+        }
+    };
+    
+    // Hapus single data
+    window.deleteSingleData = function(id) {
+        if (confirm('Yakin ingin menghapus catatan ini?')) {
+            allData = allData.filter(item => item.id !== id);
+            saveAllData();
+            alert('Data berhasil dihapus!');
+        }
+    };
+    
+    // Update persentase murajaah
+    function updatePersenMurajaah() {
+        const target = parseFloat(document.getElementById('targetMurajaah').value) || 0;
+        const real = parseFloat(document.getElementById('realMurajaah').value) || 0;
+        let persen = 0;
+        if (target <= 0 && real <= 0) persen = 100;
+        else if (target <= 0 && real > 0) persen = 100;
+        else persen = Math.min(100, (real / target) * 100);
+        document.getElementById('persenMurajaah').innerText = Math.round(persen);
+    }
+    
+    // Tampilkan tanggal hari ini
+    const today = new Date();
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('tanggal').innerText = today.toLocaleDateString('id-ID', options);
+    
+    // Event listeners
+    document.getElementById('simpanBtn').addEventListener('click', simpanCatatan);
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+        if (confirm('⚠️ PERINGATAN: Semua histori catatan akan dihapus permanen! Lanjutkan?')) {
+            allData = [];
+            saveAllData();
+            alert('Semua histori telah dihapus.');
+        }
+    });
+    document.getElementById('resetFilterBtn').addEventListener('click', () => {
+        document.getElementById('filterTanggal').value = '';
+        document.getElementById('filterBulan').value = '';
+        renderTable();
+    });
+    document.getElementById('filterTanggal').addEventListener('input', renderTable);
+    document.getElementById('filterBulan').addEventListener('change', renderTable);
+    document.getElementById('targetMurajaah').addEventListener('input', updatePersenMurajaah);
+    document.getElementById('realMurajaah').addEventListener('input', updatePersenMurajaah);
+    
+    // Inisialisasi
+    loadAllData();
+    updatePersenMurajaah();
+</script>
+</body>
+</html>
